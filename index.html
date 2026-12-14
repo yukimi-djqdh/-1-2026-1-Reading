@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>英検 2026年度第1回 準1級 リーディング</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+  body {
+    font-family: "Meiryo", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    background: #dce3ec;
+    color: #1e293b;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+  }
+
+  /* 公式S-CBT準拠ヘッダー */
+  header {
+    background: linear-gradient(180deg, #1e4273 0%, #153156 100%);
+    color: #fff;
+    height: 44px;
+    padding: 0 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #0e223d;
+    flex-shrink: 0;
+  }
+  .h-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .grade-badge {
+    background: #fff;
+    color: #153156;
+    font-weight: bold;
+    font-size: 13px;
+    padding: 2px 10px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .exam-title {
+    font-size: 14.5px;
+    font-weight: bold;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .h-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+  /* ヘッダー内 文字サイズ切替 */
+  .font-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    color: #e2e8f0;
+  }
+  .font-btn {
+    background: #fff;
+    color: #1e293b;
+    border: 1px solid #94a3b8;
+    padding: 2px 7px;
+    border-radius: 2px;
+    font-size: 11.5px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .font-btn.active {
+    background: #f59e0b;
+    color: #fff;
+    border-color: #d97706;
+  }
+
+  .timer-box {
+    background: #0d213a;
+    border: 1px solid #4e73a3;
+    padding: 3px 10px;
+    border-radius: 3px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .timer-box.urgent { background: #991b1b; border-color: #fca5a5; }
+  .timer-num { font-size: 15.5px; color: #ffeb3b; font-variant-numeric: tabular-nums; }
+  .timer-box.urgent .timer-num { color: #fff; }
+
+  /* メインワークスペース */
+  .workspace {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    display: flex;
+    overflow: hidden;
+    padding: 6px;
+    gap: 6px;
+  }
+
+  /* 左側メイン領域 */
+  .main-pane {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    background: #fff;
+    border: 1px solid #adb8c4;
+    border-radius: 3px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* 指示文バー */
+  .inst-bar {
+    background: #eef2f7;
+    border-bottom: 1px solid #cbd5e1;
+    padding: 6px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .inst-text {
+    font-size: 12.5px;
+    font-weight: bold;
+    color: #0f172a;
+    line-height: 1.35;
+  }
+  .sec-tag {
+    font-size: 12.5px;
+    font-weight: bold;
+    color: #1e4273;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* コンテンツ表示エリア：大問1は1カラム、大問2・3は2カラム均等Gridで絶対に見切れさせない */
+  .split-body {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+  }
+  .split-body.has-passage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  }
+  .split-body.has-passage.wide-mode {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .split-body.has-passage.wide-mode .passage-scroll {
+    padding: 18px 34px;
+  }
+  .split-body.has-passage.wide-mode .question-col {
+    display: none;
+  }
+
+  /* 左：長文パッセージ＋赤ペン・マーカーツール */
+  .passage-col {
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    border-right: 2px solid #94a3b8;
+    display: none;
+    flex-direction: column;
+    background: #ffffff;
+    overflow: hidden;
+  }
+  .split-body.has-passage .passage-col {
+    display: flex;
+  }
+  .split-body.has-passage.wide-mode .passage-col {
+    border-right: none;
+  }
+
+  .tool-bar {
+    background: #f1f5f9;
+    border-bottom: 1px solid #cbd5e1;
+    padding: 5px 8px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .tool-btn {
+    background: #fff;
+    border: 1px solid #94a3b8;
+    border-radius: 3px;
+    padding: 3px 8px;
+    font-size: 11.5px;
+    font-weight: bold;
+    color: #1e293b;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .tool-btn:hover { background: #f8fafc; }
+  .tool-btn.active-red { background: #fee2e2; border-color: #dc2626; color: #b91c1c; }
+  .tool-btn.active-marker { background: #fef08a; border-color: #ca8a04; color: #854d0e; }
+  .tool-btn.active-eraser { background: #dbeafe; border-color: #2563eb; color: #1d4ed8; }
+  .tool-btn.wide-btn { margin-left: auto; }
+  .dot-red { width: 8px; height: 8px; border-radius: 50%; background: #dc2626; display: inline-block; }
+  .dot-yellow { width: 8px; height: 8px; border-radius: 2px; background: #facc15; border: 1px solid #ca8a04; display: inline-block; }
+
+  .passage-scroll {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    position: relative;
+    padding: 14px 16px;
+    font-size: 14.5px;
+    line-height: 1.7;
+    user-select: text;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+  #drawCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 5;
+  }
+  #drawCanvas.drawing-mode {
+    pointer-events: auto;
+    cursor: crosshair;
+  }
+  .passage-title {
+    font-size: 1.08em;
+    font-weight: bold;
+    color: #0f172a;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .passage-scroll p { margin-bottom: 11px; text-indent: 1em; }
+  .blank-mark {
+    display: inline-block;
+    font-weight: bold;
+    color: #0f172a;
+    text-decoration: underline;
+    padding: 0 3px;
+  }
+  .blank-mark.current-blank {
+    background: #fef08a;
+    border-radius: 2px;
+  }
+
+  /* 右（または全幅）：設問・選択肢エリア */
+  .question-col {
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    display: block;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 16px 20px 24px 20px;
+    background: #fff;
+    font-size: 14.5px;
+  }
+  /* 大問1（1カラム）のときは読みやすい最大幅で中央寄せ */
+  .split-body:not(.has-passage) .q-inner {
+    max-width: 780px;
+    margin: 12px auto 0 auto;
+  }
+  /* 大問2・3（2カラム）のときは横幅いっぱいに使って見切れを防止 */
+  .split-body.has-passage .q-inner {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* 文字サイズ「大」のときは余白を自動調整して縦も収まりやすくする */
+  .question-col.size-large {
+    padding: 12px 16px 22px 16px;
+  }
+  .question-col.size-large .q-stem-line {
+    line-height: 1.55;
+    margin-bottom: 11px;
+  }
+  .question-col.size-large .choices-list {
+    gap: 7px;
+  }
+  .question-col.size-large .choice-row {
+    padding: 7px 11px;
+    line-height: 1.45;
+  }
+
+  .q-stem-line {
+    line-height: 1.65;
+    margin-bottom: 14px;
+    white-space: pre-line;
+    user-select: text;
+    color: #0f172a;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+  .q-num-inline {
+    font-weight: bold;
+    margin-right: 6px;
+  }
+
+  /* 公式S-CBT風 4択リスト */
+  .choices-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    width: 100%;
+  }
+  .choice-row {
+    display: flex;
+    align-items: flex-start;
+    width: 100%;
+    min-width: 0;
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    cursor: pointer;
+    background: #fff;
+    line-height: 1.5;
+    transition: background 0.1s, border-color 0.1s;
+  }
+  .choice-row:hover {
+    background: #f1f5f9;
+    border-color: #64748b;
+  }
+  .choice-row.selected {
+    background: #dbeafe;
+    border-color: #1d4ed8;
+    font-weight: bold;
+  }
+  .choice-num-box {
+    width: 22px;
+    height: 22px;
+    border: 1px solid #64748b;
+    border-radius: 2px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 13px;
+    font-weight: bold;
+    margin-right: 10px;
+    margin-top: 1px;
+    background: #f8fafc;
+    color: #1e293b;
+    flex-shrink: 0;
+  }
+  .choice-text {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+  }
+  .choice-row.selected .choice-num-box {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #fff;
+  }
+
+  /* あとで見直すボタン（選択肢の下配置） */
+  .flag-row {
+    margin-top: 12px;
+    padding-bottom: 8px;
+  }
+  .review-flag-btn {
+    background: #f8fafc;
+    border: 1px solid #94a3b8;
+    color: #1e293b;
+    padding: 5px 12px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .review-flag-btn:hover { background: #f1f5f9; }
+  .review-flag-btn.flagged {
+    background: #fef3c7;
+    border-color: #d97706;
+    color: #b45309;
+  }
+
+  /* 最下部フッターナビ */
+  .main-footer-nav {
+    background: #eef2f7;
+    border-top: 1px solid #cbd5e1;
+    padding: 6px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .scbt-nav-btn {
+    background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+    border: 1px solid #64748b;
+    border-radius: 3px;
+    padding: 5px 16px;
+    font-size: 12.5px;
+    font-weight: bold;
+    color: #1e293b;
+    cursor: pointer;
+  }
+  .scbt-nav-btn:hover:not(:disabled) {
+    background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
+  }
+  .scbt-nav-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .q-progress-text {
+    font-size: 13px;
+    font-weight: bold;
+    color: #1e293b;
+  }
+
+  /* 右側サイドバー：あなたの解答 */
+  .answer-sidebar {
+    width: 205px;
+    min-height: 0;
+    background: #fff;
+    border: 1px solid #adb8c4;
+    border-radius: 3px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .sidebar-title {
+    background: #2b4c7e;
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: bold;
+    text-align: center;
+    padding: 6px 4px;
+    border-bottom: 1px solid #1e365c;
+    flex-shrink: 0;
+  }
+  .sidebar-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 3px 4px;
+  }
+  .ans-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3.5px 5px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 12px;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  .ans-row:hover { background: #f1f5f9; }
+  .ans-row.current {
+    background: #fff7ed;
+    outline: 2px solid #ea580c;
+    outline-offset: -2px;
+    font-weight: bold;
+  }
+  .ans-qno {
+    width: 46px;
+    color: #1e293b;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .flag-dot { color: #d97706; font-size: 11px; }
+  .ans-nums {
+    display: flex;
+    gap: 3px;
+  }
+  .mini-num {
+    width: 20px;
+    height: 19px;
+    border: 1px solid #cbd5e1;
+    border-radius: 2px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 11px;
+    color: #64748b;
+    background: #f8fafc;
+  }
+  .mini-num.picked {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #fff;
+    font-weight: bold;
+  }
+
+  /* 右サイドバー最下部：終了ボタン */
+  .sidebar-footer {
+    background: #f1f5f9;
+    border-top: 1px solid #cbd5e1;
+    padding: 6px;
+    flex-shrink: 0;
+  }
+  .btn-finish-scbt {
+    width: 100%;
+    background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%);
+    color: #fff;
+    border: 1px solid #991b1b;
+    border-radius: 3px;
+    padding: 7px 4px;
+    font-size: 11.5px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .btn-finish-scbt:hover {
+    background: linear-gradient(180deg, #b91c1c 0%, #991b1b 100%);
+  }
+
+  /* モーダル共通（開始・確認ダイアログ・結果画面） */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.78);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+    padding: 16px;
+  }
+  .modal {
+    background: #fff;
+    max-width: 680px;
+    width: 100%;
+    border-radius: 6px;
+    border: 1px solid #94a3b8;
+    overflow: hidden;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .modal-head {
+    background: #1e4273;
+    color: #fff;
+    padding: 10px 16px;
+    font-size: 15.5px;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+  .modal-body {
+    padding: 18px 20px;
+    overflow-y: auto;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .info-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 12px 14px;
+    margin: 12px 0;
+  }
+  .time-setting-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+  .time-select {
+    padding: 6px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    border: 1px solid #64748b;
+    border-radius: 4px;
+    background: #fff;
+    color: #0f172a;
+    cursor: pointer;
+  }
+  .custom-time-box {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .custom-time-input {
+    width: 74px;
+    padding: 5px 8px;
+    font-size: 14px;
+    font-family: inherit;
+    border: 1px solid #64748b;
+    border-radius: 4px;
+    text-align: right;
+  }
+  .btn-start {
+    width: 100%;
+    background: #e86c00;
+    color: #fff;
+    border: none;
+    padding: 12px;
+    font-size: 15.5px;
+    font-weight: bold;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .btn-start:hover { background: #cf5e00; }
+
+  /* 公式確認ダイアログ風ボタン群 */
+  .dialog-btns {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 18px;
+  }
+  .dlg-btn {
+    min-width: 110px;
+    padding: 8px 20px;
+    font-size: 14px;
+    font-weight: bold;
+    border-radius: 4px;
+    cursor: pointer;
+    border: 1px solid #64748b;
+    background: #fff;
+    color: #0f172a;
+  }
+  .dlg-btn.primary {
+    background: #1e4273;
+    color: #fff;
+    border-color: #1e4273;
+  }
+
+  /* 採点結果画面 */
+  .res-summary { background: #eef4fb; border: 1px solid #b8d0eb; padding: 14px; border-radius: 4px; margin-bottom: 14px; }
+  .res-score { font-size: 22px; font-weight: bold; color: #153156; text-align: center; margin-bottom: 10px; }
+  .res-breakdown { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; font-size: 13px; }
+  .res-card { background: #fff; padding: 8px; border-radius: 4px; border: 1px solid #cbd5e1; }
+  .filter-bar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .filter-btn { background: #fff; border: 1px solid #64748b; padding: 5px 12px; border-radius: 4px; font-size: 12.5px; font-weight: bold; cursor: pointer; }
+  .rev { border: 1px solid #cbd5e1; border-radius: 4px; padding: 12px 14px; margin-bottom: 10px; font-size: 13.5px; line-height: 1.6; user-select: text; }
+  .rev.ok { border-left: 5px solid #16a34a; }
+  .rev.ng { border-left: 5px solid #dc2626; }
+  .exp-box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 9px 12px; border-radius: 4px; margin-top: 8px; }
+  .trans-details { margin-bottom: 12px; border: 1px solid #cbd5e1; border-radius: 4px; padding: 9px 12px; background: #f8fafc; }
+  .trans-details summary { font-weight: bold; color: #153156; cursor: pointer; }
+  .trans-body { margin-top: 10px; font-size: 13.5px; line-height: 1.75; border-top: 1px solid #e2e8f0; padding-top: 8px; user-select: text; }
+
+  @media (max-width: 820px) {
+    html, body { height: auto; overflow: auto; }
+    .workspace { flex-direction: column; overflow: visible; }
+    .main-pane { overflow: visible; }
+    .split-body, .split-body.has-passage { grid-template-columns: minmax(0, 1fr); overflow: visible; }
+    .passage-col { border-right: none; border-bottom: 2px solid #94a3b8; max-height: 45vh; }
+    .question-col { overflow: visible; }
+    .answer-sidebar { width: 100%; max-height: 300px; }
+    .res-breakdown { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 開始画面 -->
+<div id="startScreen" class="overlay">
+  <div class="modal">
+    <div class="modal-head">英検S-CBT体験版 準1級 リーディングテスト（2026年度第1回）</div>
+    <div class="modal-body">
+      <p>2026年度第1回実用英語技能検定（2026年5月31日実施）の準1級リーディング全31問をS-CBT形式で演習できます。</p>
+      <div class="info-box">
+        <div style="font-weight:bold;color:#153156;margin-bottom:4px;">出題構成（全31問）</div>
+        <ul style="margin-left:18px;margin-bottom:12px;">
+          <li><strong>大問1（(1)〜(18)）</strong>：短文の語句空所補充（18問）</li>
+          <li><strong>大問2（(19)〜(24)）</strong>：長文の語句空所補充（2パッセージ・6問）</li>
+          <li><strong>大問3（(25)〜(31)）</strong>：長文の内容一致選択（2パッセージ・7問）</li>
+        </ul>
+        <div style="font-weight:bold;color:#153156;margin-bottom:4px;">試験時間の設定</div>
+        <div class="time-setting-row">
+          <select id="timeSelect" class="time-select" onchange="onTimeSelectChange()">
+            <option value="40">40分</option>
+            <option value="50" selected>50分</option>
+            <option value="60">60分</option>
+            <option value="custom">自分で時間を設定する</option>
+            <option value="0">時間制限なし</option>
+          </select>
+          <div id="customTimeBox" class="custom-time-box">
+            <input type="number" id="customMinutes" class="custom-time-input" min="1" max="180" value="45">
+            <span>分</span>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="btn-start" onclick="startExam()">開始</button>
+    </div>
+  </div>
+</div>
+
+<!-- 公式風2段階終了確認ダイアログ -->
+<div id="confirmDialog" class="overlay" style="display:none;">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-head">筆記試験（リーディングテスト）の終了</div>
+    <div class="modal-body" id="confirmDialogBody"></div>
+  </div>
+</div>
+
+<!-- 採点結果画面 -->
+<div id="resultScreen" class="overlay" style="display:none;">
+  <div class="modal" style="max-width:880px;">
+    <div class="modal-head">準1級 リーディングテスト 採点結果・解説</div>
+    <div class="modal-body">
+      <div class="res-summary">
+        <div class="res-score" id="resSum"></div>
+        <div class="res-breakdown" id="resBreak"></div>
+      </div>
+      <details class="trans-details">
+        <summary>📖 大問2・大問3 長文パッセージ全文の日本語訳を見る</summary>
+        <div class="trans-body" id="passageTransBox"></div>
+      </details>
+      <div class="filter-bar">
+        <button type="button" class="filter-btn" onclick="renderReview('all')">すべて表示（31問）</button>
+        <button type="button" class="filter-btn" onclick="renderReview('wrong')" style="border-color:#dc2626;color:#dc2626;">不正解・未解答のみ表示</button>
+        <button type="button" class="filter-btn" onclick="renderReview('flagged')" style="border-color:#d97706;color:#b45309;">あとで見直すのみ</button>
+      </div>
+      <div id="resList"></div>
+      <button type="button" class="btn-start" onclick="location.reload()">最初からやり直す</button>
+    </div>
+  </div>
+</div>
+
+<!-- ヘッダー -->
+<header>
+  <div class="h-left">
+    <span class="grade-badge">Grade Pre-1</span>
+    <span class="exam-title">筆記試験（リーディングテスト）</span>
+  </div>
+  <div class="h-right">
+    <div class="font-ctrl">
+      <span>文字サイズ</span>
+      <button type="button" class="font-btn" onclick="setFontSize(13, this)">小</button>
+      <button type="button" class="font-btn active" onclick="setFontSize(14.5, this)">標準</button>
+      <button type="button" class="font-btn" onclick="setFontSize(16.5, this)">大</button>
+    </div>
+    <div id="timerBox" class="timer-box">
+      <span id="timerLabel">筆記試験 残り時間</span>
+      <span id="timerNum" class="timer-num">50:00</span>
+    </div>
+  </div>
+</header>
+
+<!-- メイン画面 -->
+<div class="workspace">
+  <section class="main-pane">
+    <div class="inst-bar">
+      <div class="inst-text" id="instText">To complete each item, choose the best word or phrase from among the four choices.</div>
+      <div class="sec-tag" id="secTag">Part 1</div>
+    </div>
+
+    <div class="split-body" id="splitBody">
+      <!-- 左側：長文パッセージ＋メモツール -->
+      <div class="passage-col" id="passageCol">
+        <div class="tool-bar">
+          <button type="button" class="tool-btn" id="btnRedPen" onclick="setTool('red')"><span class="dot-red"></span>赤ペン</button>
+          <button type="button" class="tool-btn" id="btnMarker" onclick="setTool('marker')"><span class="dot-yellow"></span>マーカー</button>
+          <button type="button" class="tool-btn" id="btnEraser" onclick="setTool('eraser')">消しゴム</button>
+          <button type="button" class="tool-btn" onclick="clearCurrentCanvas()">全消去</button>
+          <button type="button" class="tool-btn wide-btn" id="btnWideView" onclick="toggleWideView()">全体表示</button>
+        </div>
+        <div class="passage-scroll" id="passageScroll">
+          <div id="passageInner"></div>
+          <canvas id="drawCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- 右側（大問1は全幅）：設問・選択肢 -->
+      <div class="question-col" id="questionCol">
+        <div class="q-inner">
+          <div class="q-stem-line" id="qStemLine"></div>
+          <div class="choices-list" id="choicesList"></div>
+          <div class="flag-row">
+            <button type="button" class="review-flag-btn" id="flagBtn" onclick="toggleFlag()">□ あとで見直す</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 最下部フッターナビ -->
+    <div class="main-footer-nav">
+      <button type="button" class="scbt-nav-btn" id="btnPrevBottom" onclick="goPrev()">▲ 前の問題へ</button>
+      <div class="q-progress-text" id="qProgressText">問題 (1) / 全 31 問</div>
+      <button type="button" class="scbt-nav-btn" id="btnNextBottom" onclick="goNext()">次の問題へ ▼</button>
+    </div>
+  </section>
+
+  <!-- 右サイドバー：あなたの解答 -->
+  <aside class="answer-sidebar">
+    <div class="sidebar-title">あなたの解答</div>
+    <div class="sidebar-list" id="sidebarList"></div>
+    <div class="sidebar-footer">
+      <button type="button" class="btn-finish-scbt" onclick="openConfirmStep1()">筆記試験を終了して試験終了</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+var PASSAGES = {
+  p2a: {
+    secLabel: "Part 2 (A)",
+    title: "Birth Order",
+    html: '<div class="passage-title">Birth Order</div>' +
+      '<p>The idea that the order in which children are born can have a lasting and dramatic effect on their personalities was developed by the Austrian psychologist Alfred Adler more than a century ago. <span class="blank-mark" id="bm-19">( 19 )</span>, Adler believed that firstborns tended to be responsible yet anxious, that middle children were more diplomatic, and that youngest siblings were more rebellious. Today, the theory is featured in many parenting books.</p>' +
+      '<p>Extensive research has been conducted on birth order. One notable study, for example, examined thousands of teenagers and found that it did lead to some measurable differences. Eldest siblings, for instance, differed from others in terms of things like responsibility and anxiety. However, while firstborns were, as expected, found to be more responsible, they tended to be less anxious, which did not fit the stereotype. In addition to such contradictions, the differences for every birth position were extremely slight. According to the researchers, associations between birth order and a person\'s character <span class="blank-mark" id="bm-20">( 20 )</span>.</p>' +
+      '<p>As children grow, there are obvious differences in everything from maturity to rebelliousness. Parents often observe that younger children have less self-control and disobey them more than older children. However, it is also true that this <span class="blank-mark" id="bm-21">( 21 )</span>. It therefore seems that what many people take to be birth order affecting personality is really just the temporary stages of development their children are going through. Personality, experts tell us, is determined more by things like genetics and one\'s living environment than it is by the order in which children were born.</p>',
+    ja: '<strong>【大問2 A：Birth Order（出生順位）】</strong><br>' +
+      '子どもが生まれる順番が性格に持続的かつ劇的な影響を与え得るという考えは、1世紀以上前にオーストリアの心理学者アルフレッド・アドラーによって提唱された。【(19) 具体的には】、アドラーは第一子は責任感が強い一方で不安を抱えやすく、中間子はより外交的で、末っ子はより反抗的である傾向があると信じていた。今日、この理論は多くの育児書で取り上げられている。<br>' +
+      '出生順位については広範な研究が行われてきた。例えば、ある著名な研究では数千人の10代の若者を調査し、それが実際にいくつかの測定可能な違いにつながることを発見した。例えば長子は責任感や不安といった点で他のきょうだいと異なっていた。しかし、第一子は予想通りより責任感が強いことがわかった一方で、不安は少ない傾向にあり、ステレオタイプに当てはまらなかった。こうした矛盾に加え、どの出生順位についてもその差は極めてわずかであった。研究者らによると、出生順位と個人の性格との関連性は【(20) ほとんど無意味である】。<br>' +
+      '子どもが成長するにつれ、成熟度から反抗心に至るまであらゆる面に明らかな違いが見られる。親はよく、年下の子どもは年上の子どもよりも自制心が弱く、親に反抗することが多いと気づく。しかし、これもまた【(21) 時間とともに薄れていく傾向がある】というのも事実である。したがって、多くの人が出生順位による性格への影響だと思っているものは、実際には子どもたちが経験している一時的な発達段階に過ぎないようだ。専門家によれば、性格は子どもが生まれた順番よりも、遺伝や生活環境といった要素によってより大きく決定されるという。'
+  },
+  p2b: {
+    secLabel: "Part 2 (B)",
+    title: "Digital Nations",
+    html: '<div class="passage-title">Digital Nations</div>' +
+      '<p>The small Polynesian island nation of Tuvalu is in danger of disappearing forever. Scientists have predicted that, decades from now, living in Tuvalu will become impossible due to rising sea levels caused by climate change. When that happens, the only option for Tuvaluans will be to move elsewhere. <span class="blank-mark" id="bm-22">( 22 )</span>, the preparations for doing this are already in place. Tuvalu has negotiated an agreement with Australia that allows a certain number of its people to emigrate there every year.</p>' +
+      '<p>Tuvalu\'s government is doing what it can to save its nation. Sea barriers have been built, and work is underway to create an area of raised land that will provide a habitable area for residents. However, the government knows these measures may be useless in the long term. So, it <span class="blank-mark" id="bm-23">( 23 )</span>. A few years ago, it set up the Future Now Project. Part of this project involves creating a virtual reconstruction of the nation. Along with preserving geographical features, the project aims to create a digital record of Tuvalu\'s people and customs.</p>' +
+      '<p>Some critics claim the resources required for the project could be better used to tackle climate change. In response, Tuvalu\'s government points out that the project <span class="blank-mark" id="bm-24">( 24 )</span>. The current international treaty states that sovereign nations must have a "defined territory" and a "permanent population." Tuvalu\'s government hopes to pioneer a new form of statehood that allows it to continue to exist by meeting these criteria in a virtual form. This could also help to ensure the survival of other island nations facing similar threats from the sea.</p>',
+    ja: '<strong>【大問2 B：Digital Nations（デジタル国家）】</strong><br>' +
+      'ポリネシアの小さな島国ツバルは、永遠に消滅する危機に瀕している。科学者たちは、今から数十年後、気候変動による海面上昇のためにツバルで暮らすことが不可能になると予測している。そうなった場合、ツバル国民にとって唯一の選択肢は別の場所へ移住することになる。【(22) 実際】、そのための準備はすでに整っている。ツバルはオーストラリアと協定を結び、毎年一定数の国民が同国へ移住できるようにしている。<br>' +
+      'ツバル政府は自国を救うためにできる限りのことをしている。防潮堤が建設され、住民に居住可能な地域を提供するために土地をかさ上げする工事も進行中である。しかし、政府はこうした対策が長期的には役に立たない可能性があることを認識している。そこで、政府は【(23) 代わりにテクノロジーに頼ろうとしている】。数年前、政府は「フューチャー・ナウ・プロジェクト」を立ち上げた。このプロジェクトの一部には、国家の仮想空間での再建が含まれている。地理的特徴を保存するとともに、ツバルの人々や慣習のデジタル記録を作成することを目指している。<br>' +
+      '一部の批評家は、このプロジェクトに必要な資源は気候変動への対策に使った方がよいと主張している。これに対し、ツバル政府はこのプロジェクトが【(24) ツバルだけに利益をもたらすものではない】と指摘する。現行の国際条約では、主権国家は「明確な領土」と「永続的な住民」を持たなければならないと定められている。ツバル政府は、仮想の形でこれらの基準を満たすことで存続を可能にする新しい国家の形態を切り開くことを望んでいる。これは、海からの同様の脅威に直面している他の島国の存続を確保するのにも役立つ可能性がある。'
+  },
+  p3a: {
+    secLabel: "Part 3 (A)",
+    title: "Uruk",
+    html: '<div class="passage-title">Uruk</div>' +
+      '<p>The ancient settlement of Uruk was located in a fertile delta between the Tigris and Euphrates rivers in the region of Sumer, in what is now southern Iraq. Uruk began life as a village. However, toward the end of the fourth millennium BC, it had developed to such an extent that some historians consider it the world\'s first city. Behind this remarkable growth were several factors, including technological advancements that increased agricultural efficiency, such as the construction of irrigation canals to funnel water to fields and orchards. These advances not only allowed Uruk to support a growing population but also to create a surplus, which could then be traded. Expansion continued, and by the third millennium BC, Uruk was thriving as a Sumerian cultural and religious center, a military power, and the hub of a trade network.</p>' +
+      '<p>As Uruk grew, it helped shape the political and cultural landscape of the Sumer region, influencing other cities that developed around the same period. Various other developments helped Uruk evolve into the sophisticated city it became, including its early use of cuneiform script. The script was mainly written on clay tablets, many of which survive to this day. In its early form, it was relatively simple, with pictures representing goods, but it allowed for rudimentary recordkeeping. The writing system gradually became more sophisticated and was used for accounting and general administrative matters, which helped facilitate the governance of the increasingly complex city. Over time, the script was used in the Sumer region to keep records in fields such as economics, politics, and religion.</p>' +
+      '<p>However, Uruk\'s dominant position was not to last forever. Uruk had competed with neighboring Sumerian cities for hundreds of years, leaving them all vulnerable to forces from other regions. In the latter half of the third millennium BC, the Akkadians conquered much of Sumer. Despite this conquest, Uruk\'s religious districts were respected and protected, and after Akkadian rule came to an end, a renaissance of Sumerian culture occurred. Although later conflicts and invasions meant that Uruk would not return to its earlier heights, it remained an important city for many centuries to come. Archaeological excavations have revealed an immense city wall, sculptures, artworks, large stone buildings decorated with mosaics, and numerous pyramid-like structures called ziggurats that were topped with temples—all of which point to the historical significance of Uruk.</p>',
+    ja: '<strong>【大問3 A：Uruk（ウルク）】</strong><br>' +
+      '古代の集落ウルクは、現在のイラク南部にあたるシュメール地方のティグリス川とユーフラテス川に挟まれた肥沃なデルタ地帯に位置していた。ウルクは一つの村として始まった。しかし紀元前4千年紀の終わり頃までには、一部の歴史家が世界最初の都市と見なすほどに発展を遂げていた。この目覚ましい成長の背景には、畑や果樹園に水を引く灌漑用水路の建設など、農業効率を高めた技術的進歩を含むいくつかの要因があった。これらの進歩により、ウルクは増加する人口を養うことができただけでなく、余剰生産物を生み出し、それを交易に回すことも可能になった。拡大は続き、紀元前3千年紀までに、ウルクはシュメールの文化・宗教の中心地、軍事大国、そして交易網の拠点として繁栄していた。<br>' +
+      'ウルクが成長するにつれ、同地域に同時期に発展した他の都市に影響を与えながら、シュメール地方の政治的・文化的景観の形成を助けた。楔形文字の早期使用を含む他の様々な発展も、ウルクが洗練された都市へと進化するのを助けた。この文字は主に粘土板に書かれ、その多くが今日まで残っている。初期の形態では物品を表す絵を用いた比較的単純なものだったが、初歩的な記録管理を可能にした。この表記体系は次第に洗練され、会計や一般的な行政事務に用いられるようになり、ますます複雑化する都市の統治を円滑にするのに役立った。やがてこの文字は、シュメール地方において経済、政治、宗教などの分野で記録を残すために使われるようになった。<br>' +
+      'しかし、ウルクの支配的な地位は永遠には続かなかった。ウルクは何百年もの間、近隣のシュメール都市と競い合っていたため、どの都市も他地域からの勢力に対して脆弱になっていた。紀元前3千年紀後半、アッカド人がシュメールの大部分を征服した。この征服にもかかわらず、ウルクの宗教地区は尊重され保護されており、アッカド人の支配が終わった後にはシュメール文化の復興（ルネサンス）が起こった。その後の紛争や侵略によりウルクがかつての最盛期に戻ることはなかったものの、その後何世紀にもわたって重要な都市であり続けた。考古学的発掘調査によって、巨大な城壁、彫刻、美術品、モザイクで装飾された大きな石造建築物、そして頂上に神殿を戴くジッグラトと呼ばれる数多くのピラミッド状の建造物が発見されており、これらすべてがウルクの歴史的重要性を示している。'
+  },
+  p3b: {
+    secLabel: "Part 3 (B)",
+    title: "Animal Uplift",
+    html: '<div class="passage-title">Animal Uplift</div>' +
+      '<p>While the concept of artificially increasing animal intelligence through technology once seemed like science fiction, recent advances suggest it may be achievable. One promising approach for doing so is genetic manipulation. For instance, in 2014, researchers discovered that a human gene called FOXP2 was related to acquiring language skills in humans. When mice were genetically altered to produce it, they were able to learn a route through a maze much more rapidly than their unmodified counterparts, indicating that the gene had significantly enhanced their memory, which is an essential component of intelligence. This research is preliminary, however, and intelligence depends on a multitude of genes, so significant technical and ethical hurdles must be overcome before such advancements can be responsibly applied.</p>' +
+      '<p>An aspect of animal uplift that needs to be considered is the possibility of unintended outcomes. One experiment compared fish with larger brains that were bred together to fish with smaller brains that were bred together. The young of the larger-brained fish tended to have even bigger brains, and the babies\' performance on cognitive tests was superior to that of fish with smaller brains. However, the researchers also observed that these fish produced young that had smaller digestive systems, and this in turn seems to have led them to produce fewer offspring. This is likely due to the fact that larger brains require substantially more energy. As this experiment indicates, trying to boost intelligence may disrupt other physical attributes, leading to consequences that extend beyond the individual animals to entire populations.</p>' +
+      '<p>Furthermore, opponents of animal uplift point out that the process would likely involve surgical procedures on healthy animals. There would almost certainly be psychological consequences as well, and an uplifted animal\'s existence might well be completely transformed. A mouse, whose life would normally be a simple matter of survival, could instead be thrust into a confusing, possibly terrifying awareness of how brief its lifespan is and how little control it has over its environment. There is also the issue of whether making such radical alterations to an animal\'s biology could ever be considered ethical, since it would be impossible for the creature to give consent beforehand, especially since the procedures would probably not be reversible.</p>' +
+      '<p>George Dvorsky, chairperson of the Institute for Ethics and Emerging Technologies, however, argues that withholding animal uplift is itself unethical. Animals have long been sacrificed as test subjects during the creation of new surgical procedures or the development of medicines that have increased human life expectancy, and if humans artificially increase our own intelligence, animals will likely be sacrificed for that as well. According to Dvorsky, in light of increased awareness of animal rights and given the tremendous role that animals have played in improving human existence, withholding advances that could improve their intelligence would be just as unethical as withholding them from a group of humans who lack sufficient wealth to afford them. While the ability to uplift animals would have undeniable benefits, it is also true that we face an ethical dilemma when altering another species. Clearly, there are difficult decisions about animal uplift that need to be made.</p>',
+    ja: '<strong>【大問3 B：Animal Uplift（動物の知能向上／アニマル・アップリフト）】</strong><br>' +
+      'テクノロジーによって動物の知能を人工的に高めるという概念は、かつてはSFのように思われていたが、近年の進歩により実現可能であることが示唆されている。そのための有望なアプローチの一つが遺伝子操作である。例えば2014年、研究者たちはFOXP2と呼ばれるヒトの遺伝子が人間の言語習得能力に関連していることを発見した。マウスにこの遺伝子を作り出すよう遺伝子改変を行ったところ、改変されていないマウスよりもはるかに速く迷路のルートを学習することができ、この遺伝子が知能の重要な構成要素である記憶力を大幅に向上させたことが示された。しかし、この研究は予備的な段階にあり、知能は多数の遺伝子に依存しているため、こうした進歩が責任を持って応用されるようになるまでには、技術的および倫理的な大きなハードルを乗り越えなければならない。<br>' +
+      '動物の知能向上において考慮すべき側面の一つは、意図しない結果が生じる可能性である。ある実験では、大きな脳を持つ魚同士を交配させたグループと、小さな脳を持つ魚同士を交配させたグループを比較した。大きな脳を持つ魚の稚魚はさらに大きな脳を持つ傾向があり、認知テストの成績も小さな脳を持つ魚より優れていた。しかし研究者らは同時に、これらの魚がより小さな消化器系を持つ稚魚を生み、その結果として産む子の数が少なくなったようであることも観察した。これは、大きな脳が大幅に多くのエネルギーを必要とするためである可能性が高い。この実験が示すように、知能を高めようとすると他の身体的特徴が損なわれ、個々の動物を超えて個体群全体に及ぶ結果につながる可能性がある。<br>' +
+      'さらに、動物の知能向上に反対する人々は、その過程で健康な動物に対する外科的処置が伴う可能性が高いと指摘する。心理的な影響もほぼ確実に生じ、知能を高められた動物の存在そのものが完全に変容してしまうかもしれない。通常であれば生き残ることだけの単純な生活を送るマウスが、自分の寿命がいかに短く、環境に対してどれほど無力であるかという混乱した、おそらく恐ろしい自覚へと突き落とされる可能性があるのだ。また、動物の生物学にこれほど急進的な改変を加えることがそもそも倫理的と言えるのかという問題もある。なぜなら、その生き物が事前に同意を与えることは不可能であり、特にその処置がおそらく元に戻せない（不可逆的である）ためだ。<br>' +
+      'しかし、倫理と新興技術研究所の議長であるジョージ・ドヴォルスキーは、動物の知能向上を差し控えること自体が非倫理的であると主張する。動物は長い間、新しい外科手術の確立や人間の平均寿命を延ばした医薬品の開発において実験台として犠牲になってきたし、もし人間が自らの知能を人工的に高めるようになれば、そのためにも動物が犠牲になる可能性が高い。ドヴォルスキーによれば、動物の権利に対する意識の高まりと、人間の存在を向上させる上で動物が果たしてきた多大な役割を踏まえると、動物の知能を向上させ得る進歩を与えないことは、それを買うだけの富を持たない人間の集団に与えないのと同じくらい非倫理的であるという。動物の知能を高める能力には否定できない利点がある一方で、他種を改変する際に倫理的ジレンマに直面することもまた事実である。明らかに、動物の知能向上については下すべき難しい決断が存在する。'
+  }
+};
+
+var QUESTIONS = [
+  {n:1, sec:1, passage:null, stem:"In order to illustrate how a cell functions, the biology teacher drew a detailed (      ) on the board showing all of its parts.", c:["cemetery","diagram","equation","forecast"], a:2, exp:"「細胞がどのように機能するかを説明するために、生物の先生はすべての部位を示した詳細な( 図・図解 )を黒板に描いた。」1:墓地、2:図・図解（diagram）、3:方程式、4:予測。"},
+  {n:2, sec:1, passage:null, stem:"A: I think this sentence in your essay is (      ).\nB: Oh, you're right. It's almost the same as what I said in the previous paragraph.", c:["possessive","horizontal","redundant","drastic"], a:3, exp:"「前の段落で言ったこととほとんど同じだ」と返答しているため、3:重複した・余分な（redundant）が正解。1:所有欲の強い、2:水平の、4:抜本的な・劇的な。"},
+  {n:3, sec:1, passage:null, stem:"In some countries, governments (      ) the media in order to prevent criticism of them from being published.", c:["haul","envy","subtract","censor"], a:4, exp:"「政府への批判が公表されるのを防ぐために、メディアを( 検閲する )国もある。」1:引っ張る、2:うらやむ、3:引き算する、4:検閲する（censor）。"},
+  {n:4, sec:1, passage:null, stem:"The scholarship is only available to students who meet its requirements. A (      ) must have excellent grades and be from a low-income background.", c:["referral","recipient","bouncer","successor"], a:2, exp:"「この奨学金は条件を満たす学生のみが利用できる。( 受給者 )は優秀な成績を収めており、低所得家庭の出身でなければならない。」1:紹介・照会、2:受給者・受取人（recipient）、3:用心棒、4:後任者。"},
+  {n:5, sec:1, passage:null, stem:"The scientist was accused of (      ) his data after experts attempted to copy his experiments but were unable to produce the same results.", c:["triggering","fabricating","conserving","renouncing"], a:2, exp:"「専門家たちが実験を再現しようとしたが同じ結果を出せなかった後、その科学者はデータを( 捏造した )として非難された。」1:引き起こす、2:捏造する・でっち上げる（fabricating）、3:保存する、4:放棄する。"},
+  {n:6, sec:1, passage:null, stem:"Last week, a police officer stopped Javier and gave him a traffic (      ) for driving faster than the speed limit.", c:["ransom","specimen","cavity","citation"], a:4, exp:"traffic citation で「交通違反切符（出頭命令書）」。1:身代金、2:標本、3:空洞・虫歯、4:違反切符・召喚状（citation）。"},
+  {n:7, sec:1, passage:null, stem:"Because some (      ) was expected, the captain turned on the seat belt sign and asked all the passengers to return to their seats.", c:["distortion","generosity","turbulence","conjecture"], a:3, exp:"「( 乱気流 )が予想されたため、機長はシートベルト着用サインを点灯させ、すべての乗客に席へ戻るよう求めた。」1:ゆがみ、2:寛大さ、3:乱気流（turbulence）、4:推測。"},
+  {n:8, sec:1, passage:null, stem:"After several years with almost no rain, the area became a (      ) wasteland where no trees or other plants could survive.", c:["nutritious","diverse","barren","coincidental"], a:3, exp:"「ほとんど雨が降らない状態が数年続いた後、その地域は木々や他の植物が生き残れない( 不毛の )荒れ地となった。」1:栄養価の高い、2:多様な、3:不毛の・草木の生えない（barren）、4:偶然の一致の。"},
+  {n:9, sec:1, passage:null, stem:"When Simon pulled on the rope, it suddenly became (      ). He realized that it must have come untied at the other end.", c:["slack","sparse","vast","vital"], a:1, exp:"「サイモンがロープを引っ張ると、突然( ゆるんだ )。反対側の端がほどけたに違いないと彼は気づいた。」1:ゆるんだ・たるんだ（slack）、2:まばらな、3:広大な、4:極めて重要な。"},
+  {n:10, sec:1, passage:null, stem:"The patient was diagnosed with a vitamin (      ). The doctor said she would need to take supplements until her vitamin levels were normal again.", c:["descendant","triumph","emission","deficiency"], a:4, exp:"vitamin deficiency で「ビタミン欠乏症」。1:子孫、2:勝利、3:排出、4:欠乏・不足（deficiency）。"},
+  {n:11, sec:1, passage:null, stem:"Tanya seemed shy and nervous when she entered her new school, but she is now (      ) socially and has made a lot of friends.", c:["flourishing","pledging","scattering","drooping"], a:1, exp:"「新しい学校に入ったときは内気で緊張している様子だったが、今では交友面で( 生き生きと活躍・順調に成長し )、たくさんの友達ができた。」1:繁栄する・順調に伸びる（flourishing）、2:誓約する、3:まき散らす、4:垂れ下がる。"},
+  {n:12, sec:1, passage:null, stem:"The art student showed her (      ) to the gallery owner. It contained samples of her paintings, drawings, and photographs.", c:["reptile","glacier","blockade","portfolio"], a:4, exp:"「美大生はギャラリーのオーナーに自分の( 作品集 )を見せた。それには絵画、デッサン、写真の作品例が収められていた。」1:爬虫類、2:氷河、3:封鎖、4:作品集・ポートフォリオ（portfolio）。"},
+  {n:13, sec:1, passage:null, stem:"The teacher asked the student to (      ) his essay. She said it should be about half the length it was.", c:["abbreviate","attest","carve","yield"], a:1, exp:"「先生は生徒にエッセイを( 短縮する・要約する )よう求めた。元の長さの半分くらいにすべきだと言った。」1:短縮する・省略する（abbreviate）、2:証明する、3:彫る、4:産出する・屈する。"},
+  {n:14, sec:1, passage:null, stem:"The patient was in so much pain that the dentist had no choice but to (      ) the patient's damaged tooth.", c:["radiate","magnify","extract","impart"], a:3, exp:"「患者があまりに痛がっていたため、歯科医は患者の傷んだ歯を( 抜く )ほかなかった。」1:放射する、2:拡大する、3:引き抜く・抜歯する（extract）、4:与える・伝える。"},
+  {n:15, sec:1, passage:null, stem:"The company was badly affected by the financial crisis and nearly (      ), but it has now recovered and is making a profit again.", c:["sank in","let out","went under","lived off"], a:3, exp:"go under で「（会社などが）倒産する、破産する」。1:理解される・染み込む、2:漏らす・解放する、3:倒産した（went under）、4:〜に頼って暮らした。"},
+  {n:16, sec:1, passage:null, stem:"The police officer became suspicious of the man because his story did not (      ). He was later found to have lied to the police.", c:["add up","read into","take off","fall out"], a:1, exp:"not add up で「（話などの）つじつまが合わない」。1:つじつまが合う（add up）、2:深読みする、3:離陸する・急成長する、4:仲たがいする。"},
+  {n:17, sec:1, passage:null, stem:"The patient tried to (      ) from the hospital without anyone noticing, but the nurse saw him and stopped him.", c:["slip away","tear up","drop out","follow up"], a:1, exp:"slip away で「こっそり抜け出す、立ち去る」。1:こっそり抜け出す（slip away）、2:破り捨てる、3:脱落する・中退する、4:追跡調査する。"},
+  {n:18, sec:1, passage:null, stem:"A: Our meeting prep took longer than expected.\nB: Yeah, the budget review really (      ) most of our afternoon.", c:["fed off","burnt out","fell through","ate up"], a:4, exp:"eat up で「（時間や資源を）大量に消費する、食いつぶす」。1:〜を餌にする、2:燃え尽きた、3:（計画が）失敗に終わった、4:（時間を）食いつぶした（ate up）。"},
+
+  {n:19, sec:2, passage:"p2a", stem:"Choose the best word or phrase for blank ( 19 ).", c:["Consequently","Specifically","Nonetheless","Otherwise"], a:2, exp:"前文の「子どもの出生順位が性格に持続的かつ劇的な影響を与えるという考え」を受け、アドラーの具体的な主張（第一子は責任感が強いが不安、中間子は外交的、末っ子は反抗的）を述べているため、2「具体的には（Specifically）」が正解。"},
+  {n:20, sec:2, passage:"p2a", stem:"Choose the best word or phrase for blank ( 20 ).", c:["have less effect on youngest siblings","become stronger as children age","are mostly meaningless","should be more widely accepted"], a:3, exp:"前文で「ステレオタイプに当てはまらない矛盾があり、どの出生順位についてもその差は極めてわずかであった」と述べているため、研究者らの結論として3「ほとんど無意味である（are mostly meaningless）」が適切。"},
+  {n:21, sec:2, passage:"p2a", stem:"Choose the best word or phrase for blank ( 21 ).", c:["tends to fade with time","is related mainly to intelligence","affects their success as adults","is due to parenting styles"], a:1, exp:"後続文で「出生順位による性格への影響だと思っているものは、実際には子どもたちが経験している一時的な発達段階に過ぎない」と述べているため、1「時間とともに薄れていく傾向がある（tends to fade with time）」が正解。"},
+  {n:22, sec:2, passage:"p2b", stem:"Choose the best word or phrase for blank ( 22 ).", c:["On the contrary","Despite this","Similarly","In fact"], a:4, exp:"前文「そうなった場合、ツバル国民にとって唯一の選択肢は別の場所へ移住することになる」を受け、後続文「そのための準備はすでに整っている（オーストラリアとの移住協定）」と具体例で裏付けているため、4「実際（In fact）」が正解。"},
+  {n:23, sec:2, passage:"p2b", stem:"Choose the best word or phrase for blank ( 23 ).", c:["is turning to technology instead","is planning to construct stronger defenses","has stopped all current projects","has requested help from other nations"], a:1, exp:"直後で「フューチャー・ナウ・プロジェクトを立ち上げ、仮想空間での国家再建やデジタル記録の作成を目指している」と述べているため、1「代わりにテクノロジーに頼ろうとしている」が正解。"},
+  {n:24, sec:2, passage:"p2b", stem:"Choose the best word or phrase for blank ( 24 ).", c:["is no longer necessary","should not take long to complete","will not only benefit Tuvalu","has no clear purpose"], a:3, exp:"段落末「これは、海からの同様の脅威に直面している他の島国の存続を確保するのにも役立つ可能性がある」とあるため、3「ツバルだけに利益をもたらすものではない」が正解。"},
+
+  {n:25, sec:3, passage:"p3a", stem:"What does the author of the passage say about Uruk's development?", c:["Rapid progress would have been possible even without the technological advances that increased agricultural efficiency.","One important characteristic was its ability to produce more food than it needed, which allowed for more rapid change to occur.","The construction of canals for agricultural use could not keep up with the needs of a growing population.","It lost out on the most profitable trade deals because it reserved too much of its crop harvests for its own population."], a:2, exp:"第1段落 \"These advances not only allowed Uruk to support a growing population but also to create a surplus, which could then be traded. Expansion continued...\"（増え続ける人口を養えただけでなく、交易可能な余剰を生み出し、拡大が続いた）より、2「重要な特徴の一つは、必要以上の食料を生産する能力であり、それによってより急速な変化が可能になった」が正解。"},
+  {n:26, sec:3, passage:"p3a", stem:"What is one thing we learn about the cuneiform script?", c:["The benefits its use provided were not enough to enable Uruk to stay ahead of rival cities.","Although it had uses that aided development in Uruk, it was less suited to complex bureaucratic tasks.","It was first developed for religious purposes but was later adopted for use in commerce and government.","It provided Uruk with a means to help manage the administration of its increasingly complex society."], a:4, exp:"第2段落 \"The writing system gradually became more sophisticated and was used for accounting and general administrative matters, which helped facilitate the governance of the increasingly complex city.\" より、4「ますます複雑化する社会の行政を管理する手段をウルクにもたらした」が正解。"},
+  {n:27, sec:3, passage:"p3a", stem:"Which of the following statements is true, based on the final paragraph?", c:["Even though the Sumer region was attacked and defeated by outside forces, the religious heritage of Uruk was not destroyed.","Uruk borrowed some of its religious architecture and artistic techniques from neighboring cities in Sumer.","The Akkadians had to destroy much of the wall and stone buildings in order to defeat Uruk.","Uruk's decline can be attributed to the fact that neighboring Sumerian cities created alliances with the Akkadians."], a:1, exp:"第3段落 \"In the latter half of the third millennium BC, the Akkadians conquered much of Sumer. Despite this conquest, Uruk's religious districts were respected and protected\" より、1「シュメール地方が外部勢力に攻撃され敗北したにもかかわらず、ウルクの宗教的遺産は破壊されなかった」が正解。"},
+  {n:28, sec:3, passage:"p3b", stem:"What is one thing that we learn about the research into the FOXP2 gene?", c:["Since it only had a minor effect on the mice's memory, it cannot really be said to have improved their overall intelligence.","Although it affected one element of the mice's intelligence, it is just an early step in what will most likely be a complicated process.","It demonstrated that the way that mice communicated with each other was more sophisticated than had previously been believed.","It indicates that mice may actually have a form of intelligence that researchers were not aware of in the past."], a:2, exp:"第1段落 \"indicating that the gene had significantly enhanced their memory, which is an essential component of intelligence. This research is preliminary, however, and intelligence depends on a multitude of genes, so significant technical and ethical hurdles must be overcome\" より、2「マウスの知能の一要素に影響を与えたものの、複雑なプロセスになる可能性が高い研究の初期段階に過ぎない」が正解。"},
+  {n:29, sec:3, passage:"p3b", stem:"What does the fish experiment indicate about attempts at animal uplift?", c:["There are limits to how intelligent animals can become, and no amount of breeding will ever be able to overcome them.","It is possible that an attempt to increase animal intelligence will actually have the opposite of its intended effect.","Attempts to increase an animal's intelligence could interfere with other important aspects of the animal's biology.","While it is possible to slightly increase animal intelligence, it is not likely that it will be inherited by an animal's offspring."], a:3, exp:"第2段落 \"However, the researchers also observed that these fish produced young that had smaller digestive systems... trying to boost intelligence may disrupt other physical attributes\" より、3「動物の知能を高めようとする試みは、その動物の生物学的な他の重要な側面に支障をきたす可能性がある」が正解。"},
+  {n:30, sec:3, passage:"p3b", stem:"One argument against animal uplift that is presented in the third paragraph is that", c:["it should not be carried out because it is impossible for animals to agree to what is going to happen to them.","it could bring about significant changes in animal behavior that could, in turn, have negative effects on the environment.","there are likely to be more risks in performing operations on animals' brains due to our lack of knowledge about how they function.","there is a significant risk that the effects of the procedure could reduce the survival instincts of animals that receive it."], a:1, exp:"第3段落 \"There is also the issue of whether making such radical alterations to an animal's biology could ever be considered ethical, since it would be impossible for the creature to give consent beforehand\" より、1「動物が自分の身に起きることに同意することは不可能であるため、実施されるべきではない」が正解。"},
+  {n:31, sec:3, passage:"p3b", stem:"What does George Dvorsky believe about animal uplift?", c:["Humans need to develop better types of surgical procedures so that we do not harm animals when trying to uplift them.","It is likely that the same medical advances that are used to uplift animals will also help them to live longer, healthier lives.","Humans should develop the technology necessary for uplifting animals before we consider whether it is right to do so or not.","If humans use animals in the process of increasing our own intelligence, that would increase our obligation to uplift them."], a:4, exp:"第4段落 \"if humans artificially increase our own intelligence, animals will likely be sacrificed for that as well. According to Dvorsky... given the tremendous role that animals have played in improving human existence, withholding advances that could improve their intelligence would be just as unethical...\" より、4「人間が自らの知能を高める過程で動物を利用するならば、動物の知能を高める義務が一層高まる」が正解。"}
+];
+
+var curIdx = 0;
+var ans = new Array(31).fill(null);
+var flags = new Array(31).fill(false);
+var totalSec = 3000;
+var elapsedSec = 0;
+var unlimited = false;
+var timerId = null;
+var curPassageKey = null;
+
+var activeTool = null;
+var isDrawing = false;
+var canvasStore = {};
+
+function onTimeSelectChange() {
+  var sel = document.getElementById("timeSelect").value;
+  document.getElementById("customTimeBox").style.display = (sel === "custom") ? "inline-flex" : "none";
+}
+
+function setFontSize(px, btn) {
+  var qCol = document.getElementById("questionCol");
+  document.getElementById("passageScroll").style.fontSize = px + "px";
+  qCol.style.fontSize = px + "px";
+  qCol.classList.toggle("size-large", px >= 16);
+  document.querySelectorAll(".font-btn").forEach(function(b) { b.classList.remove("active"); });
+  if (btn) btn.classList.add("active");
+  if (curPassageKey) resizeCanvasPreserve();
+}
+
+function formatTime(s) {
+  var m = Math.floor(s / 60);
+  var r = s % 60;
+  return (m < 10 ? "0" + m : m) + ":" + (r < 10 ? "0" + r : r);
+}
+
+function startTimer() {
+  var box = document.getElementById("timerBox");
+  var num = document.getElementById("timerNum");
+  timerId = setInterval(function() {
+    if (unlimited) {
+      elapsedSec++;
+      num.textContent = formatTime(elapsedSec);
+    } else {
+      totalSec--;
+      if (totalSec <= 300) box.classList.add("urgent");
+      num.textContent = formatTime(Math.max(0, totalSec));
+      if (totalSec <= 0) {
+        clearInterval(timerId);
+        alert("試験時間が終了しました。採点画面へ移動します。");
+        finishExam();
+      }
+    }
+  }, 1000);
+}
+
+function buildSidebar() {
+  var list = document.getElementById("sidebarList");
+  list.innerHTML = "";
+  QUESTIONS.forEach(function(q, idx) {
+    var row = document.createElement("div");
+    row.className = "ans-row";
+    row.id = "ans-row-" + idx;
+    row.onclick = function() { renderQuestion(idx); };
+
+    var qno = document.createElement("div");
+    qno.className = "ans-qno";
+    qno.id = "ans-qno-" + idx;
+    qno.innerHTML = "<span>(" + q.n + ")</span><span class='flag-dot' id='fdot-" + idx + "'></span>";
+
+    var nums = document.createElement("div");
+    nums.className = "ans-nums";
+    for (var k = 1; k <= 4; k++) {
+      var b = document.createElement("span");
+      b.className = "mini-num";
+      b.id = "mnum-" + idx + "-" + k;
+      b.textContent = k;
+      nums.appendChild(b);
+    }
+
+    row.appendChild(qno);
+    row.appendChild(nums);
+    list.appendChild(row);
+  });
+}
+
+function updateSidebar() {
+  QUESTIONS.forEach(function(q, idx) {
+    var row = document.getElementById("ans-row-" + idx);
+    if (!row) return;
+    row.classList.toggle("current", idx === curIdx);
+    var fdot = document.getElementById("fdot-" + idx);
+    if (fdot) fdot.textContent = flags[idx] ? "🚩" : "";
+    for (var k = 1; k <= 4; k++) {
+      var mn = document.getElementById("mnum-" + idx + "-" + k);
+      if (mn) mn.classList.toggle("picked", ans[idx] === k);
+    }
+  });
+  var curRow = document.getElementById("ans-row-" + curIdx);
+  if (curRow) curRow.scrollIntoView({ block: "nearest" });
+}
+
+function setTool(tool) {
+  activeTool = (activeTool === tool) ? null : tool;
+  document.getElementById("btnRedPen").classList.toggle("active-red", activeTool === "red");
+  document.getElementById("btnMarker").classList.toggle("active-marker", activeTool === "marker");
+  document.getElementById("btnEraser").classList.toggle("active-eraser", activeTool === "eraser");
+  var canvas = document.getElementById("drawCanvas");
+  if (activeTool) {
+    canvas.classList.add("drawing-mode");
+  } else {
+    canvas.classList.remove("drawing-mode");
+  }
+}
+
+function clearCurrentCanvas() {
+  var canvas = document.getElementById("drawCanvas");
+  if (canvas) {
+    var ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  if (curPassageKey) {
+    delete canvasStore[curPassageKey];
+  }
+}
+
+function resetWideView() {
+  var body = document.getElementById("splitBody");
+  var btn = document.getElementById("btnWideView");
+  if (body.classList.contains("wide-mode")) {
+    body.classList.remove("wide-mode");
+    btn.classList.remove("active-eraser");
+    btn.textContent = "全体表示";
+  }
+}
+
+function toggleWideView() {
+  var body = document.getElementById("splitBody");
+  var btn = document.getElementById("btnWideView");
+  var isWide = body.classList.toggle("wide-mode");
+  btn.classList.toggle("active-eraser", isWide);
+  btn.textContent = isWide ? "分割表示に戻す" : "全体表示";
+  setTimeout(resizeCanvasPreserve, 0);
+}
+
+function setupCanvasForPassage(pKey) {
+  var sc = document.getElementById("passageScroll");
+  var inner = document.getElementById("passageInner");
+  var canvas = document.getElementById("drawCanvas");
+  canvas.width = sc.clientWidth;
+  canvas.height = Math.max(sc.clientHeight, inner.scrollHeight + 28);
+  var ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (canvasStore[pKey]) {
+    var img = new Image();
+    img.onload = function() { ctx.drawImage(img, 0, 0); };
+    img.src = canvasStore[pKey];
+  }
+}
+
+function resizeCanvasPreserve() {
+  if (!curPassageKey) return;
+  var canvas = document.getElementById("drawCanvas");
+  canvasStore[curPassageKey] = canvas.toDataURL();
+  setupCanvasForPassage(curPassageKey);
+}
+
+(function initCanvasEvents() {
+  var canvas = document.getElementById("drawCanvas");
+  var ctx = canvas.getContext("2d");
+  function getPos(e) {
+    var rect = canvas.getBoundingClientRect();
+    var clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    var clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: clientX - rect.left, y: clientY - rect.top };
+  }
+  function startDraw(e) {
+    if (!activeTool) return;
+    e.preventDefault();
+    isDrawing = true;
+    var p = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+  }
+  function moveDraw(e) {
+    if (!isDrawing || !activeTool) return;
+    e.preventDefault();
+    var p = getPos(e);
+    if (activeTool === "eraser") {
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.lineWidth = 18;
+      ctx.lineCap = "round";
+    } else if (activeTool === "marker") {
+      ctx.globalCompositeOperation = "source-over";
+      ctx.strokeStyle = "rgba(253, 224, 71, 0.45)";
+      ctx.lineWidth = 14;
+      ctx.lineCap = "butt";
+    } else {
+      ctx.globalCompositeOperation = "source-over";
+      ctx.strokeStyle = "#dc2626";
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = "round";
+    }
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+  }
+  function endDraw() {
+    if (!isDrawing) return;
+    isDrawing = false;
+    ctx.globalCompositeOperation = "source-over";
+    if (curPassageKey) canvasStore[curPassageKey] = canvas.toDataURL();
+  }
+  canvas.addEventListener("mousedown", startDraw);
+  canvas.addEventListener("mousemove", moveDraw);
+  window.addEventListener("mouseup", endDraw);
+  canvas.addEventListener("touchstart", startDraw, { passive: false });
+  canvas.addEventListener("touchmove", moveDraw, { passive: false });
+  window.addEventListener("touchend", endDraw);
+  window.addEventListener("resize", resizeCanvasPreserve);
+})();
+
+function renderQuestion(idx) {
+  if (idx < 0 || idx >= QUESTIONS.length) return;
+  resetWideView();
+  curIdx = idx;
+  var q = QUESTIONS[idx];
+
+  var instMap = {
+    1: "To complete each item, choose the best word or phrase from among the four choices.",
+    2: "Read each passage and choose the best word or phrase from among the four choices for each blank.",
+    3: "Read each passage and choose the best answer from among the four choices for each question."
+  };
+  document.getElementById("instText").textContent = instMap[q.sec];
+  document.getElementById("secTag").textContent = q.passage ? PASSAGES[q.passage].secLabel : "Part 1";
+  document.getElementById("qProgressText").textContent = "問題 (" + q.n + ") / 全 31 問";
+
+  var splitBody = document.getElementById("splitBody");
+  if (q.passage) {
+    splitBody.classList.add("has-passage");
+    if (curPassageKey !== q.passage) {
+      if (curPassageKey) {
+        canvasStore[curPassageKey] = document.getElementById("drawCanvas").toDataURL();
+      }
+      document.getElementById("passageInner").innerHTML = PASSAGES[q.passage].html;
+      document.getElementById("passageScroll").scrollTop = 0;
+      curPassageKey = q.passage;
+      setTimeout(function() { setupCanvasForPassage(q.passage); }, 0);
+    } else {
+      setTimeout(resizeCanvasPreserve, 0);
+    }
+    document.querySelectorAll(".blank-mark").forEach(function(el) {
+      el.classList.remove("current-blank");
+    });
+    var activeBm = document.getElementById("bm-" + q.n);
+    if (activeBm) {
+      activeBm.classList.add("current-blank");
+      activeBm.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+  } else {
+    if (curPassageKey) {
+      canvasStore[curPassageKey] = document.getElementById("drawCanvas").toDataURL();
+    }
+    splitBody.classList.remove("has-passage");
+    curPassageKey = null;
+  }
+
+  document.getElementById("qStemLine").innerHTML =
+    "<span class='q-num-inline'>(" + q.n + ")</span>" + q.stem;
+
+  var fb = document.getElementById("flagBtn");
+  fb.classList.toggle("flagged", flags[idx]);
+  fb.textContent = flags[idx] ? "☑ あとで見直す（解除）" : "□ あとで見直す";
+
+  var list = document.getElementById("choicesList");
+  list.innerHTML = "";
+  q.c.forEach(function(txt, ci) {
+    var num = ci + 1;
+    var row = document.createElement("div");
+    row.className = "choice-row" + (ans[idx] === num ? " selected" : "");
+    row.innerHTML = "<span class='choice-num-box'>" + num + "</span><span class='choice-text'>" + txt + "</span>";
+    row.onclick = function() {
+      ans[idx] = num;
+      document.querySelectorAll(".choice-row").forEach(function(r, k) {
+        r.classList.toggle("selected", k + 1 === num);
+      });
+      updateSidebar();
+    };
+    list.appendChild(row);
+  });
+
+  document.getElementById("btnPrevBottom").disabled = (idx === 0);
+  document.getElementById("btnNextBottom").disabled = (idx === 30);
+  updateSidebar();
+  document.getElementById("questionCol").scrollTop = 0;
+}
+
+function toggleFlag() {
+  flags[curIdx] = !flags[curIdx];
+  renderQuestion(curIdx);
+}
+
+function goPrev() {
+  if (curIdx > 0) renderQuestion(curIdx - 1);
+}
+
+function goNext() {
+  if (curIdx < 30) renderQuestion(curIdx + 1);
+}
+
+function openConfirmStep1() {
+  var unanswered = ans.filter(function(v) { return v === null; }).length;
+  var warn = unanswered > 0 ? "<p style='color:#b91c1c;font-weight:bold;margin-bottom:8px;'>※未解答の問題が " + unanswered + " 問あります。</p>" : "";
+  document.getElementById("confirmDialogBody").innerHTML =
+    warn +
+    "<p>筆記試験（リーディングテスト）はすべて解答済みですか？<br>" +
+    "一度「はい」を押すと，筆記試験（リーディングテスト）は終了となり，試験に戻ることはできません。<br>" +
+    "まだ，未解答の問題や見直したい問題が残っている場合は，「いいえ」を押して試験に戻ってください。<br>" +
+    "筆記試験（リーディングテスト）を終了する場合は，「はい」を押してください。</p>" +
+    "<div class='dialog-btns'>" +
+    "<button type='button' class='dlg-btn primary' onclick='openConfirmStep2()'>はい</button>" +
+    "<button type='button' class='dlg-btn' onclick='closeConfirmDialog()'>いいえ</button>" +
+    "</div>";
+  document.getElementById("confirmDialog").style.display = "flex";
+}
+
+function openConfirmStep2() {
+  document.getElementById("confirmDialogBody").innerHTML =
+    "<p>本当に筆記試験（リーディングテスト）を終了しますか？<br>" +
+    "一度「はい」を押すと，筆記試験（リーディングテスト）は終了となり，試験に戻ることはできません。<br>" +
+    "筆記試験（リーディングテスト）を終了する場合は，「はい」を押してください。</p>" +
+    "<div class='dialog-btns'>" +
+    "<button type='button' class='dlg-btn primary' onclick='closeConfirmDialog(); finishExam();'>はい</button>" +
+    "<button type='button' class='dlg-btn' onclick='closeConfirmDialog()'>いいえ</button>" +
+    "</div>";
+}
+
+function closeConfirmDialog() {
+  document.getElementById("confirmDialog").style.display = "none";
+}
+
+function finishExam() {
+  clearInterval(timerId);
+  var totalOk = 0, s1 = 0, s2 = 0, s3 = 0;
+  QUESTIONS.forEach(function(q, i) {
+    if (ans[i] === q.a) {
+      totalOk++;
+      if (q.sec === 1) s1++;
+      else if (q.sec === 2) s2++;
+      else s3++;
+    }
+  });
+
+  document.getElementById("resSum").textContent =
+    "総合得点: " + totalOk + " / 31 問正解（正答率 " + Math.round(totalOk / 31 * 100) + "%）";
+
+  document.getElementById("resBreak").innerHTML =
+    "<div class='res-card'><strong>大問1（短文空所）</strong><br>" + s1 + " / 18 問</div>" +
+    "<div class='res-card'><strong>大問2（長文空所）</strong><br>" + s2 + " / 6 問</div>" +
+    "<div class='res-card'><strong>大問3（内容一致）</strong><br>" + s3 + " / 7 問</div>";
+
+  document.getElementById("passageTransBox").innerHTML =
+    PASSAGES.p2a.ja + "<hr style='margin:12px 0;'>" +
+    PASSAGES.p2b.ja + "<hr style='margin:12px 0;'>" +
+    PASSAGES.p3a.ja + "<hr style='margin:12px 0;'>" +
+    PASSAGES.p3b.ja;
+
+  renderReview("all");
+  document.getElementById("resultScreen").style.display = "flex";
+}
+
+function renderReview(mode) {
+  var list = document.getElementById("resList");
+  list.innerHTML = "";
+  var shown = 0;
+  QUESTIONS.forEach(function(q, i) {
+    var u = ans[i];
+    var ok = u === q.a;
+    if (mode === "wrong" && ok) return;
+    if (mode === "flagged" && !flags[i]) return;
+    shown++;
+    var d = document.createElement("div");
+    d.className = "rev " + (ok ? "ok" : "ng");
+    var flagTag = flags[i] ? " <span style='color:#d97706;'>[🚩あとで見直す]</span>" : "";
+    d.innerHTML =
+      "<strong>(" + q.n + ") 大問" + q.sec + ": " + (ok ? "○ 正解" : "× 不正解") + flagTag + "</strong><br>" +
+      "<div style='margin:4px 0;color:#334155;'>" + q.stem.replace(/\n/g, "<br>") + "</div>" +
+      "あなたの解答: <strong>" + (u ? u + ". " + q.c[u - 1] : "未解答") + "</strong> / " +
+      "正解: <strong style='color:#15803d;'>" + q.a + ". " + q.c[q.a - 1] + "</strong>" +
+      "<div class='exp-box'><strong>解説:</strong> " + q.exp + "</div>";
+    list.appendChild(d);
+  });
+  if (shown === 0) {
+    list.innerHTML = "<p style='text-align:center;color:#64748b;padding:20px;'>該当する問題はありません。</p>";
+  }
+}
+
+function startExam() {
+  var sel = document.getElementById("timeSelect").value;
+  var mins = 50;
+  if (sel === "custom") {
+    var raw = parseInt(document.getElementById("customMinutes").value, 10);
+    if (isNaN(raw) || raw < 1 || raw > 180) {
+      alert("1〜180分の間で入力してください。");
+      return;
+    }
+    mins = raw;
+  } else {
+    mins = parseInt(sel, 10);
+  }
+
+  if (mins === 0) {
+    unlimited = true;
+    document.getElementById("timerLabel").textContent = "経過時間";
+    document.getElementById("timerNum").textContent = "00:00";
+  } else {
+    unlimited = false;
+    totalSec = mins * 60;
+    document.getElementById("timerLabel").textContent = "筆記試験 残り時間";
+    document.getElementById("timerNum").textContent = formatTime(totalSec);
+  }
+  document.getElementById("startScreen").style.display = "none";
+  buildSidebar();
+  renderQuestion(0);
+  startTimer();
+}
+</script>
+</body>
+</html>
